@@ -567,3 +567,21 @@
   renderCart();
   renderWish();
 })();
+
+/* компактний пошук: підказки відкриваються по тапу/фокусу, закриваються тапом поза формою, Esc або Tab назовні */
+(() => {
+  const forms = document.querySelectorAll('[data-qs]');
+  if (!forms.length) return;
+  const close = f => f.removeAttribute('data-open');
+  forms.forEach(f => {
+    const input = f.querySelector('input');
+    let mute = false;
+    const open = () => { if (mute) return; forms.forEach(o => o !== f && close(o)); f.setAttribute('data-open', ''); };
+    input.addEventListener('focus', open);
+    input.addEventListener('pointerdown', open);
+    f.addEventListener('focusout', e => { if (e.relatedTarget && !f.contains(e.relatedTarget)) close(f); });
+    f.addEventListener('keydown', e => { if (e.key === 'Escape' && f.hasAttribute('data-open')) { e.preventDefault(); close(f); mute = true; input.focus({ preventScroll: true }); mute = false; } });
+    f.addEventListener('submit', e => { if (!input.value.trim()) { e.preventDefault(); input.focus(); } });
+  });
+  document.addEventListener('pointerdown', e => forms.forEach(f => { if (!f.contains(e.target)) close(f); }));
+})();
